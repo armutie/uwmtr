@@ -262,3 +262,5 @@ footer nav { display: flex; flex-wrap: wrap; gap: 0 28px; margin-left: auto; fon
 .paper + .paper { margin-top: -1px; }                     /* hides the hairline that fractional section heights leave */
 html.no-gl .explore.truck { background: var(--dusk) url('/images/truck.jpg') center / cover; }
 @media (max-width: 600px) { .tag.roomy { display: none; } }
+/* Phones load their own render of the opening view, framed like the 3D scene that replaces it. */
+@media (max-aspect-ratio: 85/100) { .lake, html.no-gl .explore:not(.truck) { background-image: url('/images/poster-phone.jpg'); } }

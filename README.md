@@ -39,7 +39,7 @@ If you add a page, add it to `public/sitemap.xml` too.
 - `public/models/thruster-board.glb` is exported from the KiCad layout in the `uwmtr-ti-mcf8316a-evaluation-board` repo and recoloured violet.
 - The power and sonar boards inside the boat are placeholders. Swap in KiCad exports when their layouts exist.
 
-`public/images/poster.jpg` shows while the scene loads and on devices without WebGL. `share.jpg` is the link preview. Both are renders of the opening view.
+`public/images/poster.jpg` (`poster-phone.jpg` on phones) shows while the scene loads and on devices without WebGL. `share.jpg` is the link preview. All are renders of the opening view, so render them again if that view changes.
 
 ## University of Waterloo logo
 
