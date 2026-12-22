@@ -1,4 +1,4 @@
-/* One lake, one night: dusk violet, deep night, then dawn paper. Life-ring red is the only accent. */
+/* One lake, one night: dusk violet, deep night, then dawn paper (or dusk again, in dark mode). Life-ring red is the only accent. */
 :root {
   --night: #0b0e33; --dusk: #141a4e; --ink: #17173f; --soft: #56567c;
   --paper: #f7f3f2; --line: #dcd5da; --pale: #e9e9ff; --mist: #b9bdf0; --ring: #f0492b; --ring-ink: #c4330f;
@@ -264,3 +264,18 @@ html.no-gl .explore.truck { background: var(--dusk) url('/images/truck.jpg') cen
 @media (max-width: 600px) { .tag.roomy { display: none; } }
 /* Phones load their own render of the opening view, framed like the 3D scene that replaces it. */
 @media (max-aspect-ratio: 85/100) { .lake, html.no-gl .explore:not(.truck) { background-image: url('/images/poster-phone.jpg'); } }
+
+/* ---------- dark mode ----------
+   Follows the device setting. The scene is dark already, so this only turns the daylight sections to night. */
+@media (prefers-color-scheme: dark) {
+  html { color-scheme: dark; }
+  .nav.on-paper::before { opacity: .985; } @media (max-aspect-ratio: 85/100) { .nav.on-dawn::before { opacity: .985; } }
+  .paper, .contact, .nav { --paper: #0d1036; --ink: #f3f2fc; --soft: #b9bce0; --line: #2c3168; --ring-ink: #ff8a70; }
+  :is(.on-paper, .on-dawn, footer) .uw-rev { display: block; } :is(.on-paper, .on-dawn, footer) .uw-col { display: none; }
+  :is(.paper, .contact) .btn { background: #fff; color: #17173f; } :is(.paper, .contact) .btn:hover { background: var(--ring); color: #fff; }
+  .paper .todo .done h4 { color: #b4bbff; } .paper .todo .done li::before { border-color: #a5aefa; }
+  .chain li { background: #191d50; } .chain li:nth-child(3) { background: #363c8f; }
+  .contact.plain { background: linear-gradient(#0d1036, #3b2b69); }
+  .contact-card { background: #12163f; }
+  fieldset, .two input, textarea { border-color: #6a70b0; } .two input, textarea { background: #0b0e33; }
+}

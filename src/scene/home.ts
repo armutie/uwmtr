@@ -24,6 +24,7 @@ const KEYS = Object.keys(BASE) as (keyof View)[];
 const ease = (f: number) => { const x = Math.min(Math.max((f - 0.1) / 0.8, 0), 1); return x * x * (3 - 2 * x); };
 
 export function start(canvas: HTMLCanvasElement) {
+  const night = matchMedia('(prefers-color-scheme: dark)');      // dark mode ends at dusk instead of dawn
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = new Stage(canvas);
   const blocks = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
@@ -85,6 +86,7 @@ export function start(canvas: HTMLCanvasElement) {
     if (cur < 0 || reduced.matches || Math.abs(goal - cur) > 2.5) cur = goal;
     else cur += (goal - cur) * (1 - Math.exp(-dt * 7));
 
+    views[dawn].day = night.matches ? 0 : 2;
     const i = Math.min(Math.floor(cur), views.length - 1), a = views[i], b = views[Math.min(i + 1, views.length - 1)], k = ease(cur - i);
     const tall = innerWidth / innerHeight < 0.85;
     for (const key of KEYS) stage.view[key] = a[key] + (b[key] - a[key]) * k;
