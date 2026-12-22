@@ -35,6 +35,34 @@ export function start(canvas: HTMLCanvasElement) {
     return { el, part, left: el.classList.contains('left') || (el.dataset.small === 'left' && innerWidth / innerHeight < 0.85), wide: el.querySelector('b')!.offsetWidth + (innerWidth / innerHeight < 0.85 ? 26 : 40), off: [+x, +y, +z] as [number, number, number], stop: blocks.findIndex((b) => b.dataset.stop === el.dataset.at) };
   });
   const p = new Vector3();
+
+  // Phones: every step's words share one spot under the model and change as the camera moves, so nothing slides across the picture.
+  const words = blocks.slice(0, dawn).map((b) => ({ copy: b.querySelector<HTMLElement>('.copy')!, wrap: b.querySelector<HTMLElement>('.wrap')!, down: b.querySelector<HTMLElement>('.down') }));
+  let staged = false, sized = '';
+  document.fonts.ready.then(() => { sized = ''; });
+  const speak = (tall: boolean) => {
+    if (tall !== staged) {
+      staged = tall; sized = ''; document.documentElement.classList.toggle('staged', tall);
+      if (!tall) for (const { copy, down } of words) for (const el of [copy, down]) el?.removeAttribute('style');
+    }
+    if (!tall) return;
+    const size = `${innerWidth} ${words[0].wrap.clientHeight}`;
+    if (size !== sized) {
+      sized = size;
+      words.forEach(({ copy, wrap }, i) => { if (i) copy.style.top = `${Math.round(Math.min(wrap.clientHeight * 0.56, wrap.clientHeight - copy.offsetHeight - 22))}px`; });
+    }
+    journey.style.setProperty('--scrim', String(cur > dawn - 0.6 ? 0 : Math.min(1, Math.max(0, (cur - 0.55) / 0.35))));
+    words.forEach(({ copy, down }, i) => {
+      const d = cur - i, o = Math.min(1, Math.max(0, (0.47 - Math.abs(d)) / 0.17));
+      copy.style.opacity = String(o); copy.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
+      copy.style.transform = `translateY(${(-d * 56).toFixed(1)}px)`;
+      if (down) { down.style.opacity = String(o); down.style.pointerEvents = copy.style.pointerEvents; }
+    });
+  };
+  journey.addEventListener('focusin', (e) => {             // tabbing to a link brings its step into view
+    const i = words.findIndex((w) => w.wrap.parentElement!.contains(e.target as Node));
+    if (staged && i >= 0 && Math.abs(cur - i) > 0.3) blocks[i].scrollIntoView({ block: 'center' });
+  });
   let cur = -1, last = 0, px = 0, py = 0;
 
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; } }, { passive: true });
@@ -68,7 +96,7 @@ export function start(canvas: HTMLCanvasElement) {
     const calm = reduced.matches ? 0 : 1;
     stage.still = reduced.matches;
     stage.yaw += (px * 7 * calm - stage.yaw) * 0.05; stage.pitch += (py * 3 * calm - stage.pitch) * 0.05;
-    stage.render(dt);
+    stage.render(dt); speak(tall);
 
     for (const t of tags) {
       const o = Math.max(0, 1 - Math.abs(cur - t.stop) * 4.5);
@@ -76,6 +104,7 @@ export function start(canvas: HTMLCanvasElement) {
       if (o > 0.01) {
         t.part === 'world' ? stage.projectPoint(...t.off, p) : stage.project(t.part, t.off, p);
         const flip = t.left ? p.x - t.wide > 0 : p.x + t.wide > innerWidth;      // keep labels on screen
+        if (tall && p.y > parseFloat(words[t.stop].copy.style.top) - 14) t.el.style.visibility = 'hidden';      // never behind the words
         t.el.classList.toggle('left', flip);
         t.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
       }

@@ -36,6 +36,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
         <a href="/#team">Team</a>
         <a href="/#contact" class="cta">Contact</a>
       </nav>
+      <a href={Astro.url.pathname.includes('404') ? '/#contact' : '#contact'} class="cta quick">Contact</a>
       <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
     </header>
     <nav class="menu" id="menu" aria-label="Menu" hidden>
