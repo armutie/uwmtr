@@ -1,0 +1,190 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import Contact from '../components/Contact.astro';
+import { site } from '../data/site';
+import rover from '../assets/rover.webp';
+import triage from '../assets/triage.webp';
+import dressing from '../assets/dressing.webp';
+import demo from '../assets/team-demo.webp';
+import harbour from '../assets/team-harbour.webp';
+import podium from '../assets/triage-team.webp';
+---
+<Base title="MedTech Robotics | University of Waterloo" description="A University of Waterloo student design team building robots for public safety, emergency response and healthcare. Our current project is the Drowning Prevention Robot, an autonomous boat that looks for people in trouble.">
+  <link slot="head" rel="preload" href="/models/boat.glb" as="fetch" crossorigin />
+  <div class="lake" aria-hidden="true"><canvas id="lake"></canvas></div>
+  <div class="tags" aria-hidden="true">
+    <span class="tag" data-at="mechanical" data-small="left" data-anchor="Box,0,0.12,0.15"><b>Electronics</b></span>
+    <span class="tag" data-at="mechanical" data-anchor="CameraBox,0.05,0.09,0"><b>Camera</b></span>
+    <span class="tag" data-at="mechanical" data-anchor="Deck,0.12,0,-0.28"><b>Acrylic deck</b></span>
+    <span class="tag" data-at="mechanical" data-anchor="HullR,0.32,0,0.066"><b>PVC hull</b></span>
+    <span class="tag" data-at="mechanical" data-anchor="ThrusterR,0,-0.02,0.052"><b>Thruster</b></span>
+    <span class="tag" data-at="mechanical" data-anchor="Lidar,0.03,0.03,0"><b>LiDAR, planned</b></span>
+    <span class="tag left roomy" data-at="float" data-anchor="world,0.42,-0.46,0.1"><b>Telescoping arm</b></span>
+    <span class="tag below" data-at="float" data-anchor="world,1.5,-0.66,0.2"><b>Folded net slides under</b></span>
+    <span class="tag below" data-at="raise" data-anchor="world,1.5,0.0,0.47"><b>Rim filled with air</b></span>
+    <span class="tag below" data-at="electrical" data-anchor="ThrusterBoard,0.02,0.004,0"><b>Our board stack</b></span>
+    <span class="tag left roomy" data-at="electrical" data-anchor="Escs,-0.02,0.012,0"><b>Motor controllers</b></span>
+    <span class="tag below" data-at="electrical" data-anchor="Esp32,-0.02,0.004,0"><b>ESP32</b></span>
+    <span class="tag left roomy" data-at="electrical" data-anchor="Bucks,0.004,0.014,-0.016"><b>Buck converters</b></span>
+    <span class="tag" data-at="electrical" data-anchor="Imu,0,0.003,0"><b>BNO055 IMU</b></span>
+    <span class="tag" data-at="electrical" data-anchor="Gnss,0,0.006,0"><b>GNSS receiver</b></span>
+    <span class="tag" data-at="electrical" data-anchor="Compute,0.045,0.01,0"><b>Orange Pi 5 Plus</b></span>
+    <span class="tag" data-at="drive" data-anchor="world,11.5,0.62,0.4"><b>Search target</b></span>
+    <span class="tag" data-at="drive" data-anchor="world,4.5,0.62,0.25"><b>Obstacle</b></span>
+  </div>
+
+  <div id="journey">
+    <section class="step hero" data-stop="hero">
+      <div class="wrap"><div class="copy">
+        <h1>Robots that help when seconds matter.</h1>
+        <p>We're a University of Waterloo student design team building robots for public safety, emergency response and healthcare.</p>
+      </div></div>
+      <a class="down" href="#mechanical">Take the robot apart</a>
+    </section>
+
+    <section class="step mission" data-stop="mission">
+      <div class="wrap"><div class="copy">
+        <h2>When someone goes under, the search is the slow part.</h2>
+        <p>So we're building the Drowning Prevention Robot, or DPR: a boat that can start looking on its own. Three subteams make it work.</p>
+      </div></div>
+    </section>
+
+    <section class="step" id="mechanical" data-stop="mechanical">
+      <div class="wrap"><div class="copy">
+        <h2>Mechanical</h2>
+        <p>Two capped PVC pipes carry an acrylic deck and two waterproof enclosures. That part floats, drives and stays dry. Now for the hard part: helping the person it finds.</p>
+        <Todo done={['Hulls, deck and sealed enclosures, tested on a lake', 'Concept for an inflatable rescue float']} next={['Build the flotation mechanism', 'Mount the LiDAR above the camera']} />
+      </div></div>
+    </section>
+
+    <section class="step" data-stop="float">
+      <div class="wrap"><div class="copy">
+        <h3>Reach under someone who can't hold on</h3>
+        <p>A life ring only helps a person who can grab it. Our concept lowers an arm from the bow and slides a folded net beneath them.</p>
+        <small>Concept, not built yet</small>
+      </div></div>
+    </section>
+
+    <section class="step" data-stop="raise">
+      <div class="wrap"><div class="copy">
+        <h3>Then fill it, fast</h3>
+        <p>The rim inflates and lifts them to the surface. CO₂ would be quick but complex. An air pump is simpler but slower, so we're working on speed.</p>
+        <a class="link" href="/projects/dpr/#flotation">More about the float</a>
+        <small>Concept, not built yet</small>
+      </div></div>
+    </section>
+
+    <section class="step" data-stop="thruster">
+      <div class="wrap"><div class="copy">
+        <h3>No signal, no thrust</h3>
+        <p>The thrusters only run while commands keep coming. If the boat loses its connection, both shut off within half a second instead of carrying on with nobody in control.</p>
+      </div></div>
+    </section>
+
+    <section class="step right" id="electrical" data-stop="electrical">
+      <div class="wrap"><div class="copy">
+        <h2>Electrical</h2>
+        <p>One sealed box holds everything that senses, decides and drives. It all runs today on modules wired together. Next we shrink it onto boards of our own.</p>
+        <Todo done={['Every circuit the DPR needs to drive itself', 'Remote-control takeover for the Test Platform']} next={['Finalize our circuit boards', 'Test the sonar board, and what sonar can see', 'Battery monitoring and failsafes']} />
+      </div></div>
+    </section>
+
+    <section class="step right" data-stop="board">
+      <div class="wrap"><div class="copy">
+        <h3>Spinning a motor that has no brushes</h3>
+        <p>Something has to switch current between three motor coils in step with the rotor. On this board a TI MCF8316A does it with field-oriented control, estimating the rotor's position without a sensor. The computer just asks for a speed over I²C.</p>
+        <a class="link" href={site.boardCode}>Open the KiCad files on GitHub</a>
+      </div></div>
+    </section>
+
+    <section class="step" id="software" data-stop="sense">
+      <div class="wrap"><div class="copy">
+        <h2>Software</h2>
+        <p>Satellite positioning says where the boat is, an inertial sensor says which way it points, and LiDAR picks out what's in the way. ROS&nbsp;2 ties it together.</p>
+        <Todo done={['Waypoint driving on real water', 'Mapping and obstacle avoidance, on land']} next={['Bring obstacle avoidance to the boat', 'Recognize a person in trouble']} />
+      </div></div>
+    </section>
+
+    <section class="step" data-stop="drive">
+      <div class="wrap"><div class="copy">
+        <h3>Point at the map, and it goes</h3>
+        <p>The boat already steers itself to waypoints on real water. Next is getting around obstacles without help, which we're proving on a small truck first.</p>
+        <a class="btn" href="/projects/dpr/">Explore the DPR</a>
+        <small>Simulated LiDAR view</small>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="paper rover-band">
+    <div class="wrap split">
+      <div class="copy">
+        <h2>Every idea crashes on land first.</h2>
+        <p>The Test Platform is an RC pickup with the same LiDAR and computer we're putting on the boat. All three subteams built it: a printed sensor mount, a hacked remote control, and the software that drives it.</p>
+        <dl class="facts">
+          <div><dt>Arrives within</dt><dd>5 cm</dd></div>
+          <div><dt>Drives at</dt><dd>0.3 m/s</dd></div>
+        </dl>
+        <a class="btn dark" href="/projects/test-platform/">Take it for a drive</a>
+      </div>
+      <Image src={rover} alt="RC pickup truck on a workbench with a LiDAR on its roof and an Orange Pi computer and battery in its bed" widths={[600, 1000, 1536]} sizes="(max-width: 900px) 100vw, 56vw" />
+    </div>
+  </section>
+
+  <section class="paper" id="challenges">
+    <div class="wrap" style="padding-top:0">
+      <h2>What we haven't solved yet</h2>
+      <p class="under">These are open problems. If one of them bothers you, you'd fit in here.</p>
+      <div class="open">
+        <article><h3>What does drowning look like to a camera?</h3><p>A drowning person may barely splash or call out. From just above the water, through waves and glare, they can look a lot like someone treading water.</p><a class="link" href="/projects/dpr/#hard">Software</a></article>
+        <article><h3>How do you lift someone gently, and quickly?</h3><p>The float has to pack small, pass under a moving person and fill in seconds. Our best so far is about 40.</p><a class="link" href="/projects/dpr/#flotation">Mechanical</a></article>
+        <article><h3>What can you find with sound?</h3><p>Cameras and LiDAR stop being much use below the surface. Sonar might not, so we're designing a board to find out.</p><a class="link" href="/projects/dpr/#hard">Electrical</a></article>
+        <article><h3>How long should a robot remember?</h3><p>A box that drops out of view is still there. A person who walked past isn't. Forget too soon and it hits the box. Remember too long and it dodges ghosts.</p><a class="link" href="/projects/test-platform/#memory">Try it yourself</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper" id="work">
+    <div class="wrap">
+      <h2>Before the boat</h2>
+      <div class="past">
+        <article>
+          <Image src={triage} alt="Soft robotic gripper on a robot arm at the MassRobotics Form and Function Challenge" widths={[480, 800, 1280]} sizes="(max-width: 900px) 100vw, 46vw" />
+          <h3>Soft medical triaging robot</h3>
+          <p class="award">2nd Place and Audience Award, Form &amp; Function Challenge 2025</p>
+          <p>A soft gripper that reads body temperature, blood oxygen and heart rate through a snap-on wristband, to help first responders decide who needs care first.</p>
+          <a class="link" href={site.ctv}>Read the CTV News story</a>
+        </article>
+        <article>
+          <Image src={dressing} alt="Robot arm holding a shirt beside a medical manikin while a team member works on a laptop" widths={[480, 800, 984]} sizes="(max-width: 900px) 100vw, 46vw" />
+          <h3>Assistive dressing robot</h3>
+          <p class="award">3rd Place, RCareWorld assistive dressing</p>
+          <p>A robot arm that helps a person get dressed, tested on a medical manikin.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper team" id="team">
+    <Image class="wide" src={demo} alt="Six team members in navy MedTech Robotics shirts behind the Drowning Prevention Robot, a red life ring and a monitor showing its navigation display" widths={[800, 1200, 1600]} sizes="100vw" />
+    <div class="wrap split">
+      <div class="copy">
+        <h2>We're students who build things that have to work.</h2>
+        <p>We come from mechanical, electrical and software, and we test on real water, real benches and real floors. We've taken the DPR to the Robotics Summit in Boston, and there's plenty left to build.</p>
+        <a class="btn dark" href="#contact">Join us</a>
+      </div>
+      <div class="pair">
+        <Image src={harbour} alt="Six team members on a boardwalk by Boston Harbor" widths={[400, 768]} sizes="(max-width: 900px) 50vw, 26vw" />
+        <Image src={podium} alt="Three team members beside the soft triaging robot at the Form and Function Challenge" widths={[400, 984]} sizes="(max-width: 900px) 50vw, 26vw" />
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-stop="dawn"><Contact /></section>
+</Base>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('#lake')!;
+  const go = () => import('../scene/home').then((m) => m.start(canvas)).catch((e) => { console.warn('3D view unavailable', e); document.documentElement.classList.add('no-gl'); });
+  requestAnimationFrame(() => setTimeout(go, 0));
+</script>

@@ -1,0 +1,38 @@
+---
+// A 3D model you can turn, with labels whose lines run to the parts. Clicking one moves the camera there (src/scene/explorer.ts).
+// `at` is the part the line points to plus an offset. `y` is the label's height down the section, in %, on wide and tall screens.
+interface Part { id: string; title: string; text: string; label?: string; side?: 'left' | 'right'; y?: [number, number]; at?: string; within?: string }
+interface Props { model: 'boat' | 'truck'; title: string; alt: string; back: string; parts: Part[] }
+const { model, title, alt, back, parts } = Astro.props;
+---
+<section class={`explore ${model}`} id="top" data-model={model}>
+  <canvas tabindex="0" role="img" aria-label={alt}></canvas>
+  <div class="intro"><div class="wrap"><h1>{title}</h1></div></div>
+  <svg class="leads" aria-hidden="true"></svg>
+  <div class="calls" role="group" aria-label="Parts">
+    {parts.filter((p) => p.label).map((p) => <button type="button" class={p.side} data-view={p.id} data-at={p.at} data-within={p.within} hidden={!!p.within} aria-pressed="false" style={`--y:${p.y![0]}%;--py:${p.y![1]}%`}>{p.label}</button>)}
+  </div>
+  <div class="panel"><div class="wrap">
+    <div class="info" aria-live="polite">{parts.map((p, i) => <div data-info={p.id} hidden={i > 0}><h2>{p.title}</h2><p>{p.text}</p></div>)}</div>
+    <button type="button" class="link back" hidden>{back}</button>
+  </div></div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.explore')!, all = <T extends Element>(s: string) => [...root.querySelectorAll<T>(s)];
+  const calls = all<HTMLButtonElement>('[data-view]'), back = root.querySelector<HTMLButtonElement>('.back')!;
+  let now = 'whole', move = (_: string) => {};
+  const pick = (id: string) => {
+    const focused = document.activeElement === back;
+    now = id; move(id);
+    calls.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.view === id)); b.hidden = !!b.dataset.within && ![b.dataset.within, b.dataset.view].includes(id); });
+    all<HTMLElement>('[data-info]').forEach((d) => (d.hidden = d.dataset.info !== id));
+    back.hidden = id === 'whole'; root.classList.toggle('close', id !== 'whole');
+    if (focused) calls[0].focus();
+  };
+  calls.forEach((b) => b.addEventListener('click', () => pick(b.dataset.view === now ? 'whole' : b.dataset.view!)));
+  back.addEventListener('click', () => pick('whole'));
+  root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && now !== 'whole') pick('whole'); });
+  import('../scene/explorer').then((m) => m.start(root, calls, pick)).then((go) => { move = go; if (now !== 'whole') go(now); }).catch((e) => {
+    console.warn('3D view unavailable', e); document.documentElement.classList.add('no-gl');
+  });
+</script>

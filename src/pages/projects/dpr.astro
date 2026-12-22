@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Todo from '../../components/Todo.astro';
+import Explorer from '../../components/Explorer.astro';
+import Contact from '../../components/Contact.astro';
+import { site } from '../../data/site';
+import lake from '../../assets/lake-test.jpg';
+import bench from '../../assets/bench.jpg';
+import enclosure from '../../assets/enclosure.jpg';
+const parts = [
+  { id: 'whole', title: 'Drag to look around', text: 'An autonomous boat that looks for people in trouble on open water. Follow a line to see how it goes together.' },
+  { id: 'hulls', label: 'Hulls and deck', side: 'left', y: [45, 57], at: 'HullR,-.12,.05,.04', title: 'Hulls and deck', text: 'Two PVC pipes, sealed with rubber caps, float the boat. Printed saddles bolt them to a clear acrylic deck.' },
+  { id: 'thrusters', label: 'Thrusters', side: 'left', y: [58, 64], at: 'ThrusterR,0,0,0', title: 'Thrusters', text: 'One under each hull at the stern. Driving them at different speeds turns the boat. If commands stop, so do they.' },
+  { id: 'camera', label: 'Camera and LiDAR', side: 'right', y: [41, 27], at: 'CameraBox,0,.17,0', title: 'Camera and LiDAR', text: 'The camera streams from its own sealed box. The LiDAR on top is planned, on a mount like the one we printed for the Test Platform.' },
+  { id: 'electronics', label: 'Electronics', side: 'right', y: [24, 20.5], at: 'Box,.05,.17,-.05', title: 'Inside the sealed box', text: 'The main computer, a motor controller for each thruster, positioning sensors and a battery. The stack at the side is where our own boards go.' },
+  { id: 'board', label: 'Our motor board', side: 'right', y: [70, 71], at: 'ThrusterBoard,0,0,0', within: 'electronics', title: 'Our motor board', text: 'Designed around a TI MCF8316A, a single chip that drives a brushless motor. The computer just tells it how fast to go.' },
+  { id: 'float', label: 'Rescue concept', side: 'right', y: [57, 57], at: 'Deck,.46,0,-.1', title: 'Rescue concept', text: 'An arm drops, a folded net slides beneath the person, and its rim fills with air to lift them. This is the idea we\'re working toward, not something we\'ve built.' },
+] as const;
+---
+<Base title="Drowning Prevention Robot (DPR) | MedTech Robotics" description="Take apart our autonomous rescue boat in 3D. See how we test it, the flotation mechanism we're developing, and the problems we haven't solved.">
+  <Explorer model="boat" title="Drowning Prevention Robot" alt="3D model of the Drowning Prevention Robot. Drag, or use the arrow keys, to turn it." back="Back to the whole boat" parts={parts as any} />
+
+  <section class="paper"><div class="wrap">
+    <h2>From a pin on a map to a turning propeller</h2>
+    <dl class="rows">
+      <div><dt>Know where it is</dt><dd>A GNSS receiver gives position and speed. A BNO055 inertial sensor gives heading.</dd></div>
+      <div><dt>See what's ahead</dt><dd>A camera streams to the operator. A Seyond D1R LiDAR will measure distance to anything in front.</dd></div>
+      <div><dt>Decide</dt><dd>Drop waypoints on a map in the browser and the autonomy node steers from one to the next.</dd></div>
+      <div><dt>Check</dt><dd>A supervisor chooses between manual and automatic control. If commands go stale, it sends neutral.</dd></div>
+      <div><dt>Move</dt><dd>One node owns the link to the ESP32, which sets the power to each thruster.</dd></div>
+    </dl>
+    <p style="margin-top:28px"><a class="link" href={site.boatCode}>Read the boat's code on GitHub</a></p>
+  </div></section>
+
+  <section class="paper" id="flotation"><div class="wrap" style="padding-top:0">
+    <h2>A float that goes to the person</h2>
+    <div class="half" style="margin-top:clamp(28px,3.5vw,56px)">
+      <p>Someone who is unconscious or exhausted can't climb onto a boat or hold a ring. So mechanical's main project is a net with an inflatable rim that goes underneath them.</p>
+      <p>A CO₂ canister would fill it fast, but the trigger is complex. A pump is simpler, but takes about 40 seconds so far. Closing that gap is what we're working on now.</p>
+    </div>
+  </div></section>
+
+  <section class="paper"><div class="wrap" style="padding-top:0">
+    <h2>Where each subteam is</h2>
+    <div class="thirds">
+      <div><h3>Mechanical</h3><Todo done={['Catamaran hull and deck', 'Waterproof electronics and camera enclosures', 'Flotation concept']} next={['Fill faster than 40 seconds', 'Choose between CO₂ and a pump', 'Prototype the arm, net and release', 'Mount the LiDAR above the camera']} /></div>
+      <div><h3>Electrical</h3><Todo done={['Full electronics for manual and autonomous driving', 'Motor control board designed around the MCF8316A']} next={['Finalize the motor, power and sonar boards', 'Test the sonar board', 'Find out what sonar can detect', 'Replace loose modules with one stack']} /></div>
+      <div><h3>Software</h3><Todo done={['Waypoint driving, tested on a lake', 'Live video and map in the browser', 'Supervisor that falls back to neutral']} next={['Obstacle avoidance on water', 'Detect a person, then judge distress', 'Combine camera, LiDAR and sonar']} /></div>
+    </div>
+  </div></section>
+
+  <section class="paper" id="hard"><div class="wrap" style="padding-top:0">
+    <h2>The hard problems</h2>
+    <div class="open">
+      <article><h3>Telling drowning from swimming</h3><p>Finding a head in the water is one problem. Deciding that person needs help is another. Drowning can be quiet, so a single frame may look normal. It takes watching how someone moves over time, and there isn't much footage to learn from.</p></article>
+      <article><h3>Seeing from water level</h3><p>The camera sits just above the surface. Waves hide people, glare washes them out, and the whole view rolls with the boat.</p></article>
+      <article><h3>Searching below the surface</h3><p>Once someone goes under, light isn't much help. Sonar can reach them, but echoes also come back from the bottom, the surface and the boat itself.</p></article>
+      <article><h3>Making contact safely</h3><p>The net has to pass under someone who is moving, in water that is moving, without tangling them. Then it has to fill evenly enough to keep their head up.</p></article>
+    </div>
+  </div></section>
+
+  <section class="paper"><div class="wrap" style="padding-top:0"><div class="shots">
+    <figure><Image src={lake} alt="The Drowning Prevention Robot under way on a lake at dusk, leaving a small wake" widths={[500, 1079]} sizes="(max-width: 900px) 100vw, 30vw" /><figcaption>Autonomous test on the lake at dusk</figcaption></figure>
+    <figure><Image src={bench} alt="The boat on a workshop floor with its electronics exposed and a printed spring mechanism at the bow" widths={[700, 1200, 1600]} sizes="(max-width: 900px) 100vw, 40vw" /><figcaption>Earlier build, with a printed release mechanism at the bow</figcaption></figure>
+    <figure><Image src={enclosure} alt="Open waterproof enclosure with a printed sensor mount inside" widths={[500, 1000]} sizes="(max-width: 900px) 100vw, 30vw" /><figcaption>Printed sensor mount in a waterproof enclosure</figcaption></figure>
+  </div></div></section>
+  <section class="contact plain" id="contact"><Contact /></section>
+</Base>

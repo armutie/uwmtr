@@ -1,0 +1,11 @@
+---
+// Our mark and name lead; the university's logo follows, smaller, after a rule.
+// The files are the official horizontal logo, colour and colour-reversed. Don't recolour or crop them, or go below 28px tall.
+import Mark from './Mark.astro';
+---
+<span class="lockup">
+  <Mark size={42} /><b>MedTech <span>Robotics</span></b>
+  <i></i>
+  <img class="uw-rev" src="/images/uwaterloo-reversed.svg" alt="University of Waterloo" width="126" height="30" />
+  <img class="uw-col" src="/images/uwaterloo-colour.svg" alt="University of Waterloo" width="126" height="30" />
+</span>

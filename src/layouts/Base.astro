@@ -1,0 +1,63 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import Lockup from '../components/Lockup.astro';
+interface Props { title: string; description: string; image?: string; theme?: string; }
+const { title, description, image = '/images/share.jpg', theme = '#141a4e' } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={theme} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav" id="nav">
+      <a class="brand" href="/" aria-label="University of Waterloo MedTech Robotics: home"><Lockup /></a>
+      <nav aria-label="Main">
+        <a href="/projects/dpr/" title="Drowning Prevention Robot">DPR</a>
+        <a href="/projects/test-platform/">Test Platform</a>
+        <a href="/#challenges">Challenges</a>
+        <a href="/#team">Team</a>
+        <a href="/#contact" class="cta">Contact</a>
+      </nav>
+      <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+    </header>
+    <nav class="menu" id="menu" aria-label="Menu" hidden>
+      <a href="/projects/dpr/">Drowning Prevention Robot</a>
+      <a href="/projects/test-platform/">Test Platform</a>
+      <a href="/#challenges">Challenges</a>
+      <a href="/#work">Past work</a>
+      <a href="/#team">Team</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <main id="main"><slot /></main>
+    <script>
+      const nav = document.querySelector<HTMLElement>('#nav')!, menu = document.querySelector<HTMLElement>('#menu')!, burger = nav.querySelector<HTMLButtonElement>('.burger')!;
+      const toggle = (open: boolean) => { menu.hidden = !open; burger.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open); };
+      burger.addEventListener('click', () => toggle(menu.hidden));
+      menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) toggle(false); });
+      addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); burger.focus(); } });
+      // The bar takes the colour of whatever section is under it.
+      const light = [...document.querySelectorAll('.paper')];
+      const dawn = document.querySelector('.contact');
+      const tint = () => { nav.classList.toggle('on-dawn', !!dawn && dawn.getBoundingClientRect().top <= 36); nav.classList.toggle('on-paper', light.some((s) => { const r = s.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; })); };
+      addEventListener('scroll', tint, { passive: true }); addEventListener('resize', tint); tint();
+    </script>
+  </body>
+</html>

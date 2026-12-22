@@ -1,0 +1,9 @@
+---
+// What a subteam has finished and what's next. Lists of short lines; simple inline HTML is allowed.
+interface Props { done: string[]; next: string[]; }
+const { done, next } = Astro.props;
+---
+<div class="todo">
+  <div class="done"><h4>Done</h4><ul>{done.map((t) => <li set:html={t} />)}</ul></div>
+  <div class="next"><h4>Next</h4><ul>{next.map((t) => <li set:html={t} />)}</ul></div>
+</div>

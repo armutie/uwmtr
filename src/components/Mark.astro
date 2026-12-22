@@ -1,0 +1,8 @@
+---
+// The mark: a life ring whose four bands leave a medical cross.
+const { size = 34 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <circle cx="32" cy="32" r="25" stroke="currentColor" stroke-width="11" pathLength="100" stroke-dasharray="19.5 5.5" stroke-dashoffset="-2.75" />
+  <path d="M32 20.5v23M20.5 32h23" stroke="var(--ring, #f0492b)" stroke-width="8" />
+</svg>

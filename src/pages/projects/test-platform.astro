@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
+import Explorer from '../../components/Explorer.astro';
+import Todo from '../../components/Todo.astro';
+import { site } from '../../data/site';
+import rover from '../../assets/rover.webp';
+const parts = [
+  { id: 'whole', title: 'Drag to look around', text: 'An RC pickup that drives itself. The boat\'s hardest software gets tested here, where a mistake means a bumped box and not a swim.' },
+  { id: 'mount', label: 'Sensor mount', side: 'right', y: [34, 24], at: 'Mount,0,.05,0', title: 'Sensor mount', text: 'Designed and printed by mechanical. One bracket on the cab roof holds the LiDAR and the camera side by side, facing forward.' },
+  { id: 'computer', label: 'Computer', side: 'left', y: [37, 24], at: 'Compute,0,.01,0', title: 'Orange Pi 5 Plus', text: 'Runs everything on board: LiDAR processing, mapping, path planning and control.' },
+  { id: 'remote', label: 'Hacked remote', side: 'left', y: [51, 61], at: 'Remote,-.03,.04,-.03', title: 'Hacked remote', text: 'Electrical opened up the truck\'s own remote control. Our computer now does the steering and throttle that a thumb used to.' },
+  { id: 'apart', label: 'Take it apart', side: 'right', y: [54, 61], at: 'Cab,.12,.03,.05', title: 'All of it', text: 'Three subteams, one truck. The cab, bed, wheels and remote came with the toy. The rest we added.' },
+] as const;
+---
+<Base title="Test Platform | MedTech Robotics" description="An RC pickup that drives itself with LiDAR. Take it apart in 3D, try its planner in the browser, and see the problems we're still working on.">
+  <Explorer model="truck" title="Test Platform" alt="3D model of the Test Platform truck. Drag, or use the arrow keys, to turn it." back="Back to the whole truck" parts={parts as any} />
+
+  <section class="sim" id="memory">
+    <div class="wrap">
+      <div class="head"><h2>How long should it remember?</h2>
+      <p class="lead">Click anywhere to send the truck there, or drag a box into its way. Boxes fade as it forgets them, so give it a shorter or longer memory and see how it copes.</p></div>
+      <div class="room">
+        <canvas id="sim" width="1200" height="680" role="img" aria-label="Top-down simulation of the truck planning a path around boxes">Your browser can't show the simulation.</canvas>
+        <div class="room-bar">
+          <label for="mem">Memory</label><input type="range" id="mem" min="0.5" max="10" step="0.5" value="3" /><output for="mem" id="mem-out">3 s</output>
+          <p id="sim-say" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper"><div class="wrap">
+    <h2>It once changed its mind 11 times</h2>
+    <div class="half" style="margin-top:clamp(28px,3.5vw,56px)">
+      <p>The LiDAR only looks forward, so a box disappears from view as the truck starts around it. With a short memory, the truck decides the way is clear, turns back, and meets the same box again.</p>
+      <p>Remember too long, though, and it steers around people who left. What it needs is to tell what stays put from what moves. The boat will face the same question with docks and swimmers.</p>
+    </div>
+    <p style="margin-top:28px"><a class="link" href={site.roverCode}>Read the code on GitHub</a></p>
+  </div></section>
+
+  <section class="paper"><div class="wrap split" style="padding-top:0">
+    <div class="copy">
+      <h2>How we took over a toy</h2>
+      <p>We didn't replace the truck's electronics. We went in through its remote. The steering wheel and trigger each turned a potentiometer, which is just a way to make a voltage. So we took them out and made the voltages ourselves.</p>
+      <p>The truck still thinks someone is holding the remote.</p>
+    </div>
+    <Image src={rover} alt="The Test Platform on a workbench: a silver RC pickup with a black LiDAR on the cab roof and a blue computer board in its bed" widths={[600, 1000, 1536]} sizes="(max-width: 900px) 100vw, 56vw" />
+  </div>
+  <div class="wrap" style="padding-top:0">
+    <ol class="chain" style="margin-top:0">
+      <li><b>LiDAR</b>Sees what's ahead</li>
+      <li><b>Computer</b>Picks a speed and a steering angle</li>
+      <li><b>DAC</b>Turns them into two voltages</li>
+      <li><b>Remote</b>Reads them as a wheel and a trigger</li>
+      <li><b>Truck</b>Drives</li>
+    </ol>
+  </div></section>
+
+  <section class="paper"><div class="wrap" style="padding-top:0">
+    <h2>What could go wrong</h2>
+    <div class="open">
+      <article><h3>The computer crashes. The truck keeps going.</h3><p>The remote holds whatever it was last told, so a crash mid-drive leaves the trigger pulled. We're adding hardware that goes to neutral by itself, with no code running.</p></article>
+      <article><h3>Nobody is watching the battery.</h3><p>The first sign of a low battery is something behaving oddly. It needs to measure voltage, warn us and stop cleanly.</p></article>
+    </div>
+  </div></section>
+
+  <section class="paper"><div class="wrap" style="padding-top:0">
+    <h2>Who built what, and what's next</h2>
+    <div class="thirds">
+      <div><h3>Mechanical</h3><Todo done={['LiDAR and camera mount']} next={['Carry the design over to the boat']} /></div>
+      <div><h3>Electrical</h3><Todo done={['Remote opened up, potentiometers removed', 'DAC wired in for steering and throttle']} next={['Battery monitoring', 'Fail-to-neutral hardware', 'A tested kill switch']} /></div>
+      <div><h3>Software</h3><Todo done={['Tracks its position without GPS', 'Drives around a box to a goal', 'Safety stop']} next={['Tell moving obstacles from still ones', 'Reverse out of dead ends', 'Hold its position in long, empty halls']} /></div>
+    </div>
+    <p style="margin-top:clamp(36px,4vw,64px)">The simulation on this page is a simplified version, sped up 2.5 times.</p>
+  </div></section>
+  <section class="contact plain" id="contact"><Contact /></section>
+</Base>
+<script>
+  import { start } from '../../rover/sim';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  start($<HTMLCanvasElement>('#sim'), $<HTMLInputElement>('#mem'), $('#mem-out'), $('#sim-say'));
+</script>

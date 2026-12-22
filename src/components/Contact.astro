@@ -1,0 +1,51 @@
+---
+import Lockup from './Lockup.astro';
+import { site } from '../data/site';
+---
+<div class="contact-in wrap">
+  <div class="contact-card">
+    <h2>Come build with us.</h2>
+    <p>Students, sponsors, people who work on or near the water: tell us what you have in mind.</p>
+    <form id="contact-form" action={site.form} method="POST" novalidate>
+      <input type="hidden" name="_subject" value="New message from the MedTech Robotics website" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <fieldset>
+        <legend>I'm writing about</legend>
+        <label><input type="radio" name="topic" value="Joining the team" checked /><span>Joining</span></label>
+        <label><input type="radio" name="topic" value="Sponsoring" /><span>Sponsoring</span></label>
+        <label><input type="radio" name="topic" value="Something else" /><span>Something else</span></label>
+      </fieldset>
+      <div class="two">
+        <label for="name">Name<input id="name" name="name" autocomplete="name" required /></label>
+        <label for="email">Email<input id="email" name="email" type="email" autocomplete="email" required /></label>
+      </div>
+      <label for="message">Message<textarea id="message" name="message" rows="3" required></textarea></label>
+      <button class="btn" type="submit">Send message</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <footer>
+    <span class="brand"><Lockup /></span>
+    <nav aria-label="Elsewhere"><a href={site.github}>GitHub</a><a href={site.linkedin}>LinkedIn</a><a href={site.instagram}>Instagram</a></nav>
+  </footer>
+</div>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const status = form.querySelector<HTMLElement>('.status')!, button = form.querySelector('button')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const bad = [...form.querySelectorAll<HTMLInputElement>('[required]')].filter((f) => { const no = !f.value.trim() || !f.checkValidity(); f.setAttribute('aria-invalid', String(no)); return no; });
+    if (bad.length) { bad[0].focus(); status.textContent = bad[0].type === 'email' && bad[0].value ? 'That email address looks incomplete.' : 'Fill in your name, email and message, then send again.'; return; }
+    if (form.querySelector<HTMLInputElement>('.hp')!.value) return;
+    button.disabled = true; status.textContent = 'Sending…';
+    try {
+      const r = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) === 'false') throw new Error();
+      form.reset(); status.textContent = 'Message sent. We\'ll reply by email.';
+    } catch { status.textContent = 'The message didn\'t send. Check your connection and try again.'; }
+    button.disabled = false;
+  });
+</script>
